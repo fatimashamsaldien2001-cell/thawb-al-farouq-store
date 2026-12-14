@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toub Al-Farouq — ثوب الفاروق</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .clean-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+    .clean-card {
+      background: #ffffff;
+      border: 1px solid #e5dccb;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .clean-card-img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #f5efe2;
+      display: block;
+    }
+    .clean-badge {
+      display: inline-block;
+      background: #f5efe2;
+      color: #6b4c1e;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      width: fit-content;
+    }
+    .clean-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #23180d;
+      margin: 6px 0 2px;
+    }
+    .clean-fabric {
+      font-size: 0.9rem;
+      color: #6c6258;
+      margin: 0;
+    }
+    .clean-price {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #8a5a19;
+      margin-top: 4px;
+    }
+    .clean-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand-logo" id="brand-logo-link">Toub Al-Farouq</a>
+      <nav class="nav-links" id="main-nav-links">
+        <a href="index.html" class="active" id="link-home">Ana Sayfa</a>
+        <a href="products.html" id="link-products">Celabiyeler</a>
+        <a href="cart.html" id="link-cart">Sepet ve Sipariş</a>
+        <a href="contact.html" id="link-contact">İletişim</a>
+        <a href="admin.html" id="link-admin">Yönetim</a>
+      </nav>
+      <select id="page-lang-select" class="lang-select" onchange="switchPageLang(this.value)">
+        <option value="tr" selected>Türkçe</option>
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-box">
+      <div class="hero-content">
+        <h1 id="hero-title">Otantik Erkek Celabiye Zarafeti</h1>
+        <p id="hero-subtitle">Özel günler ve günlük kullanım için seçkin pamuk ve keten kumaşlardan üretilmiş erkek celabiye koleksiyonu.</p>
+        <a href="products.html" class="btn btn-primary" id="hero-cta">Koleksiyonu İncele</a>
+      </div>
+    </section>
+
+    <h2 class="section-title" id="featured-heading">Öne Çıkan Celabiyeler</h2>
+    <div class="clean-cards-grid" id="featured-products"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-wrapper">
+        <div>
+          <div class="footer-brand" id="footer-brand">Toub Al-Farouq</div>
+          <p id="footer-addr">Humus — Kapalı Çarşı (Suk el-Abi), Ebu Leban Tatlıcısı karşısı</p>
+        </div>
+        <div class="footer-links">
+          <a href="https://wa.me/963996875421" target="_blank" rel="noopener noreferrer">WhatsApp: +963996875421</a>
+          <a href="https://instagram.com/toub_alfarouk" target="_blank" rel="noopener noreferrer">Instagram: @toub_alfarouk</a>
+        </div>
+      </div>
+      <div class="footer-bottom" id="footer-copy">© 2026 Toub Al-Farouq — Tüm hakları saklıdır.</div>
+    </div>
+  </footer>
+
+  <script>
+    const defaultItems = [
+      {
+        id: 1,
+        name_ar: 'جلابية ملكية قطن مصري - أبيض ناصع',
+        name_tr: 'Kraliyet Mısır Pamuğu Celabiye - Parlak Beyaz',
+        cat_ar: 'كلاسيكي',
+        cat_tr: 'Klasik',
+        fab_ar: 'قطن 100%',
+        fab_tr: '%100 Pamuk',
+        price: 1200,
+        image: '/images/product1.jpg'
+      },
+      {
+        id: 2,
+        name_ar: 'جلابية تطريز خليجي فاخر - كحلي',
+        name_tr: 'Lüks Körfez Nakışlı Celabiye - Lacivert',
+        cat_ar: 'مناسبات',
+        cat_tr: 'Özel Gün',
+        fab_ar: 'كريب قطني',
+        fab_tr: 'Pamuk Krep',
+        price: 1650,
+        image: '/images/product2.jpg'
+      },
+      {
+        id: 3,
+        name_ar: 'جلابية كتان صيفية خفيفة - بيج رملي',
+        name_tr: 'Hafif Yazlık Keten Celabiye - Kum Beji',
+        cat_ar: 'صيفي',
+        cat_tr: 'Yazlık',
+        fab_ar: 'كتان طبيعي',
+        fab_tr: 'Doğal Keten',
+        price: 1350,
+        image: '/images/product3.jpg'
+      },
+      {
+        id: 4,
+        name_ar: 'جلابية شتوية مخمل ناعم - رمادي فاحم',
+        name_tr: 'Yumuşak Kadife Kışlık Celabiye - Kömür Grisi',
+        cat_ar: 'شتوي',
+        cat_tr: 'Kışlık',
+        fab_ar: 'مخمل قطني',
+        fab_tr: 'Pamuk Kadife',
+        price: 1800,
+        image: '/images/product4.jpg'
+      }
+    ];
+
+    function applyHomeLang(lang) {
+      const isAr = lang === 'ar';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+
+      document.getElementById('brand-logo-link').textContent = isAr ? 'ثوب الفاروق' : 'Toub Al-Farouq';
+      document.getElementById('link-home').textContent = isAr ? 'الرئيسية' : 'Ana Sayfa';
+      document.getElementById('link-products').textContent = isAr ? 'الأثواب والجلابيات' : 'Celabiyeler';
+      document.getElementById('link-cart').textContent = isAr ? 'السلة والطلب' : 'Sepet ve Sipariş';
+      document.getElementById('link-contact').textContent = isAr ? 'تواصل معنا' : 'İletişim';
+      document.getElementById('link-admin').textContent = isAr ? 'الإدارة' : 'Yönetim';
+
+      document.getElementById('hero-title').textContent = isAr
+        ? 'أناقة الجلابية الرجالية الأصيلة'
+        : 'Otantik Erkek Celabiye Zarafeti';
+      document.getElementById('hero-subtitle').textContent = isAr
+        ? 'تشكيلة مختارة من الجلابيات الرجالية الفاخرة بأجود الأقمشة القطنية والكتانية للمناسبات والاستخدام اليومي.'
+        : 'Özel günler ve günlük kullanım için seçkin pamuk ve keten kumaşlardan üretilmiş erkek celabiye koleksiyonu.';
+      document.getElementById('hero-cta').textContent = isAr
+        ? 'تصفح التشكيلة الآن'
+        : 'Koleksiyonu İncele';
+      document.getElementById('featured-heading').textContent = isAr
+        ? 'أبرز الجلابيات المتوفرة'
+        : 'Öne Çıkan Celabiyeler';
+
+      document.getElementById('footer-brand').textContent = isAr ? 'ثوب الفاروق' : 'Toub Al-Farouq';
+      document.getElementById('footer-addr').textContent = isAr
+        ? 'حمص — السوق المسقوف (سوق العبي) مقابل حلويات أبو اللبن'
+        : 'Humus — Kapalı Çarşı (Suk el-Abi), Ebu Leban Tatlıcısı karşısı';
+      document.getElementById('footer-copy').textContent = isAr
+        ? '© 2026 ثوب الفاروق — جميع الحقوق محفوظة.'
+        : '© 2026 Toub Al-Farouq — Tüm hakları saklıdır.';
+
+      const grid = document.getElementById('featured-products');
+      const cur = isAr ? 'ل.س' : 'SYP';
+      const det = isAr ? 'التفاصيل' : 'Detaylar';
+      const add = isAr ? 'أضف للسلة' : 'Sepete Ekle';
+
+      grid.innerHTML = defaultItems.map((item) => {
+        const title = isAr ? item.name_ar : item.name_tr;
+        const cat = isAr ? item.cat_ar : item.cat_tr;
+        const fab = isAr ? item.fab_ar : item.fab_tr;
+        return `
+          <article class="clean-card">
+            <div>
+              <img src="${item.image}" alt="${title}" class="clean-card-img" onerror="this.style.display='none'" />
+              <span class="clean-badge">${cat}</span>
+              <h3 class="clean-title">${title}</h3>
+              <p class="clean-fabric">${fab}</p>
+            </div>
+            <div>
+              <div class="clean-price">${item.price} ${cur}</div>
+              <div class="clean-actions">
+                <a href="product-details.html?id=${item.id}" class="btn btn-outline btn-sm">${det}</a>
+                <button type="button" class="btn btn-primary btn-sm" onclick="quickAdd(${item.id}, '${title.replace(/'/g, '')}', ${item.price}, '${item.image}')">${add}</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function quickAdd(id, name, price, image) {
+      try {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        cart.push({ id, name, price, image_url: image, size: 'L', quantity: 1 });
+        localStorage.setItem('cart', JSON.stringify(cart));
+        alert(localStorage.getItem('site_lang') === 'ar' ? 'تمت الإضافة إلى السلة!' : 'Sepete eklendi!');
+      } catch (e) {}
+    }
+
+    function switchPageLang(val) {
+      localStorage.setItem('site_lang', val);
+      applyHomeLang(val);
+    }
+
+    const saved = localStorage.getItem('site_lang') || 'tr';
+    document.getElementById('page-lang-select').value = saved;
+    applyHomeLang(saved);
+  </script>
+</body>
+</html>

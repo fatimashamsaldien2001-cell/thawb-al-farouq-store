@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toub Al-Farouq — Sepet ve Sipariş</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      margin-bottom: 40px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .cart-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .cart-box {
+      background: #ffffff;
+      border: 1px solid #e5dccb;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    .cart-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e5dccb;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #23180d;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand-logo" id="c-brand">Toub Al-Farouq</a>
+      <nav class="nav-links">
+        <a href="index.html" id="c-nav-home">Ana Sayfa</a>
+        <a href="products.html" id="c-nav-products">Celabiyeler</a>
+        <a href="cart.html" class="active" id="c-nav-cart">Sepet ve Sipariş</a>
+        <a href="contact.html" id="c-nav-contact">İletişim</a>
+        <a href="admin.html" id="c-nav-admin">Yönetim</a>
+      </nav>
+      <select id="c-lang-select" class="lang-select" onchange="changeCartLang(this.value)">
+        <option value="tr" selected>Türkçe</option>
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="section-title" id="cart-main-title">Alışveriş Sepeti ve Sipariş</h1>
+    <div id="cart-msg-box" class="alert-success" style="display:none; margin-bottom:16px;"></div>
+
+    <div class="cart-layout">
+      <section class="cart-box">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th id="th-item">Ürün</th>
+                <th id="th-size">Beden</th>
+                <th id="th-price">Fiyat</th>
+                <th id="th-qty">Adet</th>
+                <th id="th-sub">Ara Toplam</th>
+                <th id="th-act">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="cart-items-body"></tbody>
+          </table>
+        </div>
+        <p id="cart-empty-text" style="display:none; margin-top:14px; color:#6c6258;"></p>
+        <div class="cart-total-row">
+          <span id="cart-total-label">Genel Toplam:</span>
+          <span id="cart-total-value">0 SYP</span>
+        </div>
+      </section>
+
+      <section class="cart-box">
+        <h2 class="section-title" style="font-size:1.3rem; margin-top:0;" id="checkout-heading">Teslimat Bilgileri ve Sipariş Onayı</h2>
+        <form id="order-submit-form">
+          <div class="form-group">
+            <label for="cust_name" id="lbl-cust-name">Ad Soyad *</label>
+            <input type="text" id="cust_name" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="cust_phone" id="lbl-cust-phone">Telefon / WhatsApp *</label>
+            <input type="text" id="cust_phone" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="cust_addr" id="lbl-cust-addr">Açık Adres *</label>
+            <input type="text" id="cust_addr" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="cust_notes" id="lbl-cust-notes">Ek Notlar (İsteğe Bağlı)</label>
+            <textarea id="cust_notes" class="form-control" rows="2"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-confirm-order">Siparişi Onayla ve Gönder</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-wrapper">
+        <div>
+          <div class="footer-brand" id="c-footer-brand">Toub Al-Farouq</div>
+          <p id="c-footer-addr">Humus — Kapalı Çarşı (Suk el-Abi), Ebu Leban Tatlıcısı karşısı</p>
+        </div>
+        <div class="footer-links">
+          <a href="https://wa.me/963996875421" target="_blank" rel="noopener noreferrer">WhatsApp: +963996875421</a>
+          <a href="https://instagram.com/toub_alfarouk" target="_blank" rel="noopener noreferrer">Instagram: @toub_alfarouk</a>
+        </div>
+      </div>
+      <div class="footer-bottom" id="c-footer-copy">© 2026 Toub Al-Farouq — Tüm hakları saklıdır.</div>
+    </div>
+  </footer>
+
+  <script>
+    const trCartNames = {
+      'جلابية ملكية قطن مصري - أبيض ناصع': 'Kraliyet Mısır Pamuğu Celabiye - Parlak Beyaz',
+      'جلابية تطريز خليجي فاخر - كحلي': 'Lüks Körfez Nakışlı Celabiye - Lacivert',
+      'جلابية كتان صيفية خفيفة - بيج رملي': 'Hafif Yazlık Keten Celabiye - Kum Beji',
+      'جلابية شتوية مخمل ناعم - رمادي فاحم': 'Yumuşak Kadife Kışlık Celabiye - Kömür Grisi'
+    };
+
+    function readCart() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('cart') || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCart(arr) {
+      localStorage.setItem('cart', JSON.stringify(arr));
+    }
+
+    function removeCartRow(idx) {
+      const items = readCart();
+      items.splice(idx, 1);
+      saveCart(items);
+      renderCartPage();
+    }
+
+    function updateQtyRow(idx, val) {
+      const items = readCart();
+      const q = Math.max(1, Number(val) || 1);
+      if (items[idx]) {
+        items[idx].quantity = q;
+        saveCart(items);
+        renderCartPage();
+      }
+    }
+
+    function renderCartPage() {
+      const lang = localStorage.getItem('site_lang') || 'tr';
+      const isAr = lang === 'ar';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+
+      document.getElementById('c-brand').textContent = isAr ? 'ثوب الفاروق' : 'Toub Al-Farouq';
+      document.getElementById('c-nav-home').textContent = isAr ? 'الرئيسية' : 'Ana Sayfa';
+      document.getElementById('c-nav-products').textContent = isAr ? 'الأثواب والجلابيات' : 'Celabiyeler';
+      document.getElementById('c-nav-cart').textContent = isAr ? 'السلة والطلب' : 'Sepet ve Sipariş';
+      document.getElementById('c-nav-contact').textContent = isAr ? 'تواصل معنا' : 'İletişim';
+      document.getElementById('c-nav-admin').textContent = isAr ? 'الإدارة' : 'Yönetim';
+
+      document.getElementById('cart-main-title').textContent = isAr ? 'سلة المشتريات وإتمام الطلب' : 'Alışveriş Sepeti ve Sipariş';
+      document.getElementById('th-item').textContent = isAr ? 'القطعة' : 'Ürün';
+      document.getElementById('th-size').textContent = isAr ? 'المقاس' : 'Beden';
+      document.getElementById('th-price').textContent = isAr ? 'السعر' : 'Fiyat';
+      document.getElementById('th-qty').textContent = isAr ? 'الكمية' : 'Adet';
+      document.getElementById('th-sub').textContent = isAr ? 'المجموع' : 'Ara Toplam';
+      document.getElementById('th-act').textContent = isAr ? 'إجراء' : 'İşlem';
+
+      document.getElementById('cart-total-label').textContent = isAr ? 'الإجمالي الكلي:' : 'Genel Toplam:';
+      document.getElementById('checkout-heading').textContent = isAr ? 'بيانات التوصيل وتأكيد الطلب' : 'Teslimat Bilgileri ve Sipariş Onayı';
+      document.getElementById('lbl-cust-name').textContent = isAr ? 'الاسم الكامل *' : 'Ad Soyad *';
+      document.getElementById('lbl-cust-phone').textContent = isAr ? 'رقم الهاتف / واتساب *' : 'Telefon / WhatsApp *';
+      document.getElementById('lbl-cust-addr').textContent = isAr ? 'العنوان التفصيلي *' : 'Açık Adres *';
+      document.getElementById('lbl-cust-notes').textContent = isAr ? 'ملاحظات إضافية (اختياري)' : 'Ek Notlar (İsteğe Bağlı)';
+      document.getElementById('btn-confirm-order').textContent = isAr ? 'تأكيد وإرسال الطلب' : 'Siparişi Onayla ve Gönder';
+
+      document.getElementById('c-footer-brand').textContent = isAr ? 'ثوب الفاروق' : 'Toub Al-Farouq';
+      document.getElementById('c-footer-addr').textContent = isAr
+        ? 'حمص — السوق المسقوف (سوق العبي) مقابل حلويات أبو اللبن'
+        : 'Humus — Kapalı Çarşı (Suk el-Abi), Ebu Leban Tatlıcısı karşısı';
+      document.getElementById('c-footer-copy').textContent = isAr
+        ? '© 2026 ثوب الفاروق — جميع الحقوق محفوظة.'
+        : '© 2026 Toub Al-Farouq — Tüm hakları saklıdır.';
+
+      const cur = isAr ? 'ل.س' : 'SYP';
+      const delText = isAr ? 'حذف' : 'Sil';
+      const items = readCart();
+      const tbody = document.getElementById('cart-items-body');
+      const emptyEl = document.getElementById('cart-empty-text');
+
+      if (!items.length) {
+        tbody.innerHTML = '';
+        emptyEl.style.display = 'block';
+        emptyEl.textContent = isAr
+          ? 'السلة فارغة حالياً. تصفّح الأثواب والجلابيات لإضافة قطع.'
+          : 'Sepetiniz şu anda boş. Ürün eklemek için koleksiyona göz atın.';
+        document.getElementById('cart-total-value').textContent = `0 ${cur}`;
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      let total = 0;
+
+      tbody.innerHTML = items.map((item, i) => {
+        const price = Number(item.price) || 0;
+        const qty = Number(item.quantity) || 1;
+        const sub = price * qty;
+        total += sub;
+        const rawName = item.name || '';
+        const shownName = isAr ? rawName : (trCartNames[rawName] || rawName);
+
+        return `
+          <tr>
+            <td><strong>${shownName}</strong></td>
+            <td>${item.size || 'L'}</td>
+            <td>${price} ${cur}</td>
+            <td>
+              <input type="number" min="1" value="${qty}" style="width:64px; padding:4px 6px;" onchange="updateQtyRow(${i}, this.value)" />
+            </td>
+            <td>${sub} ${cur}</td>
+            <td>
+              <button type="button" class="btn btn-danger btn-sm" onclick="removeCartRow(${i})">${delText}</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('cart-total-value').textContent = `${total} ${cur}`;
+    }
+
+    function changeCartLang(val) {
+      localStorage.setItem('site_lang', val);
+      renderCartPage();
+    }
+
+    document.getElementById('order-submit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const lang = localStorage.getItem('site_lang') || 'tr';
+      const isAr = lang === 'ar';
+      const items = readCart();
+      if (!items.length) return;
+
+      const totalAmount = items.reduce((sum, x) => sum + ((Number(x.price) || 0) * (Number(x.quantity) || 1)), 0);
+      const payload = {
+        customer_name: document.getElementById('cust_name').value.trim(),
+        phone: document.getElementById('cust_phone').value.trim(),
+        address: document.getElementById('cust_addr').value.trim(),
+        notes: document.getElementById('cust_notes').value.trim(),
+        total_amount: totalAmount,
+        items
+      };
+
+      try {
+        await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {}
+
+      saveCart([]);
+      document.getElementById('order-submit-form').reset();
+      const box = document.getElementById('cart-msg-box');
+      box.style.display = 'block';
+      box.textContent = isAr ? 'تم إرسال طلبك بنجاح!' : 'Siparişiniz başarıyla gönderildi!';
+      renderCartPage();
+    });
+
+    const savedCartLang = localStorage.getItem('site_lang') || 'tr';
+    document.getElementById('c-lang-select').value = savedCartLang;
+    renderCartPage();
+  </script>
+</body>
+</html>

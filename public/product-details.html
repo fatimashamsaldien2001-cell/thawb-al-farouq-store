@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toub Al-Farouq — Ürün Detayları</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .details-card-box {
+      background: #ffffff;
+      border: 1px solid #e5dccb;
+      border-radius: 14px;
+      padding: 24px;
+      margin: 24px 0 40px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 28px;
+      align-items: start;
+    }
+    .details-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #f5efe2;
+      display: block;
+    }
+    .details-meta {
+      margin: 12px 0;
+      color: #5d5247;
+      line-height: 1.7;
+    }
+    .details-price {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #8a5a19;
+      margin: 12px 0 18px;
+    }
+    .details-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .details-controls select,
+    .details-controls input {
+      padding: 8px 12px;
+      border: 1px solid #d4c7b0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .details-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand-logo" id="d-brand">Toub Al-Farouq</a>
+      <nav class="nav-links">
+        <a href="index.html" id="d-nav-home">Ana Sayfa</a>
+        <a href="products.html" class="active" id="d-nav-products">Celabiyeler</a>
+        <a href="cart.html" id="d-nav-cart">Sepet ve Sipariş</a>
+        <a href="contact.html" id="d-nav-contact">İletişim</a>
+        <a href="admin.html" id="d-nav-admin">Yönetim</a>
+      </nav>
+      <select id="d-lang-select" class="lang-select" onchange="changeDetailsLang(this.value)">
+        <option value="tr" selected>Türkçe</option>
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="details-container"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-wrapper">
+        <div>
+          <div class="footer-brand" id="d-footer-brand">Toub Al-Farouq</div>
+          <p id="d-footer-addr">Humus — Kapalı Çarşı (Suk el-Abi), Ebu Leban Tatlıcısı karşısı</p>
+        </div>
+        <div class="footer-links">
+          <a href="https://wa.me/963996875421" target="_blank" rel="noopener noreferrer">WhatsApp: +963996875421</a>
+          <a href="https://instagram.com/toub_alfarouk" target="_blank" rel="noopener noreferrer">Instagram: @toub_alfarouk</a>
+        </div>
+      </div>
+      <div class="footer-bottom" id="d-footer-copy">© 2026 Toub Al-Farouq — Tüm hakları saklıdır.</div>
+    </div>
+  </footer>
+
+  <script>
+    const detailItems = [
+      {
+        id: 1,
+        name_ar: 'جلابية ملكية قطن مصري - أبيض ناصع',
+        name_tr: 'Kraliyet Mısır Pamuğu Celabiye - Parlak Beyaz',
+        cat_ar: 'كلاسيكي',
+        cat_tr: 'Klasik',
+        fab_ar: 'قطن 100%',
+        fab_tr: '%100 Pamuk',
+        desc_ar: 'جلابية رجالية بقصة كلاسيكية مريحة مصنوعة من قطن مصري ناعم مناسب للمناسبات والارتداء اليومي.',
+        desc_tr: 'Özel günler ve günlük kullanım için yumuşak Mısır pamuğundan üretilmiş klasik kesim erkek celabiye.',
+        price: 1200,
+        image: '/images/product1.jpg'
+      },
+      {
+        id: 2,
+        name_ar: 'جلابية تطريز خليجي فاخر - كحلي',
+        name_tr: 'Lüks Körfez Nakışlı Celabiye - Lacivert',
+        cat_ar: 'مناسبات',
+        cat_tr: 'Özel Gün',
+        fab_ar: 'كريب قطني',
+        fab_tr: 'Pamuk Krep',
+        desc_ar: 'تصميم أنيق بلون كحلي مع تطريز متقن على الصدر والأكمام للمناسبات الخاصة والأعياد.',
+        desc_tr: 'Özel günler ve bayramlar için yaka ve kol detaylarında zarif nakışa sahip lacivert celabiye.',
+        price: 1650,
+        image: '/images/product2.jpg'
+      },
+      {
+        id: 3,
+        name_ar: 'جلابية كتان صيفية خفيفة - بيج رملي',
+        name_tr: 'Hafif Yazlık Keten Celabiye - Kum Beji',
+        cat_ar: 'صيفي',
+        cat_tr: 'Yazlık',
+        fab_ar: 'كتان طبيعي',
+        fab_tr: 'Doğal Keten',
+        desc_ar: 'خامة كتانية خفيفة تسمح بالتهوية الممتازة وتمنح راحة عالية خلال الأجواء الصيفية الدافئة.',
+        desc_tr: 'Sıcak yaz günlerinde yüksek nefes alabilirlik ve rahatlık sunan doğal keten kumaş.',
+        price: 1350,
+        image: '/images/product3.jpg'
+      },
+      {
+        id: 4,
+        name_ar: 'جلابية شتوية مخمل ناعم - رمادي فاحم',
+        name_tr: 'Yumuşak Kadife Kışlık Celabiye - Kömür Grisi',
+        cat_ar: 'شتوي',
+        cat_tr: 'Kışlık',
+        fab_ar: 'مخمل قطني',
+        fab_tr: 'Pamuk Kadife',
+        desc_ar: 'جلابية شتوية دافئة من المخمل القطني الناعم بلمسة فاخرة ومثالية للأيام الباردة.',
+        desc_tr: 'Soğuk günler için ideal, yumuşak pamuk kadife dokulu sıcak kışlık celabiye.',
+        price: 1800,
+        image: '/images/product4.jpg'
+      }
+    ];
+
+    function renderProductDetails() {
+      const lang = localStorage.getItem('site_lang') || 'tr';
+      const isAr = lang === 'ar';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+
+      document.getElementById('d-brand').textContent = isAr ? 'ثوب الفاروق' : 'Toub Al-Farouq';
+      document.getElementById('d-nav-home').textContent = isAr ? 'الرئيسية' : 'Ana Sayfa';
+      document.getElementById('d-nav-products').textContent = isAr ? 'الأثواب والجلابيات' : 'Celabiyeler';
+      document.getElementById('d-nav-cart').textContent = isAr ? 'السلة والطلب' : 'Sepet ve Sipariş';
+      document.getElementById('d-nav-contact').textContent = isAr ? 'تواصل معنا' : 'İletişim';
+      document.getElementById('d-nav-admin').textContent = isAr ? 'الإدارة' : 'Yönetim';
+
+      document.getElementById('d-footer-brand').textContent = isAr ? 'ثوب الفاروق' : 'Toub Al-Farouq';
+      document.getElementById('d-footer-addr').textContent = isAr
+        ? 'حمص — السوق المسقوف (سوق العبي) مقابل حلويات أبو اللبن'
+        : 'Humus — Kapalı Çarşı (Suk el-Abi), Ebu Leban Tatlıcısı karşısı';
+      document.getElementById('d-footer-copy').textContent = isAr
+        ? '© 2026 ثوب الفاروق — جميع الحقوق محفوظة.'
+        : '© 2026 Toub Al-Farouq — Tüm hakları saklıdır.';
+
+      const params = new URLSearchParams(window.location.search);
+      const idParam = Number(params.get('id')) || 1;
+      const item = detailItems.find((p) => p.id === idParam) || detailItems[0];
+
+      const title = isAr ? item.name_ar : item.name_tr;
+      const cat = isAr ? item.cat_ar : item.cat_tr;
+      const fab = isAr ? item.fab_ar : item.fab_tr;
+      const desc = isAr ? item.desc_ar : item.desc_tr;
+      const cur = isAr ? 'ل.س' : 'SYP';
+      const sizeLbl = isAr ? 'المقاس:' : 'Beden:';
+      const qtyLbl = isAr ? 'الكمية:' : 'Adet:';
+      const fabLbl = isAr ? 'القماش:' : 'Kumaş:';
+      const addBtn = isAr ? 'أضف للسلة' : 'Sepete Ekle';
+      const backBtn = isAr ? 'العودة إلى الأثواب' : 'Celabiyelere Dön';
+
+      document.getElementById('details-container').innerHTML = `
+        <section class="details-card-box">
+          <div>
+            <img src="${item.image}" alt="${title}" class="details-img" onerror="this.style.display='none'" />
+          </div>
+          <div>
+            <span class="badge">${cat}</span>
+            <h1 style="margin:10px 0 8px; color:#23180d;">${title}</h1>
+            <div class="details-meta">
+              <div><strong>${fabLbl}</strong> ${fab}</div>
+              <p style="margin-top:10px;">${desc}</p>
+            </div>
+            <div class="details-price">${item.price} ${cur}</div>
+            <div class="details-controls">
+              <label>
+                <strong>${sizeLbl}</strong>
+                <select id="detail-size">
+                  <option value="S">S</option>
+                  <option value="M">M</option>
+                  <option value="L" selected>L</option>
+                  <option value="XL">XL</option>
+                </select>
+              </label>
+              <label>
+                <strong>${qtyLbl}</strong>
+                <input type="number" id="detail-qty" min="1" value="1" style="width:72px;" />
+              </label>
+            </div>
+            <div class="details-btns">
+              <button type="button" class="btn btn-primary" onclick="addDetailToCart(${item.id}, '${title.replace(/'/g, '')}', ${item.price}, '${item.image}')">${addBtn}</button>
+              <a href="products.html" class="btn btn-outline">${backBtn}</a>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function addDetailToCart(id, name, price, image) {
+      const size = document.getElementById('detail-size')?.value || 'L';
+      const quantity = Math.max(1, Number(document.getElementById('detail-qty')?.value) || 1);
+      try {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        cart.push({ id, name, price, image_url: image, size, quantity });
+        localStorage.setItem('cart', JSON.stringify(cart));
+        alert(localStorage.getItem('site_lang') === 'ar' ? 'تمت الإضافة إلى السلة!' : 'Sepete eklendi!');
+      } catch (e) {}
+    }
+
+    function changeDetailsLang(val) {
+      localStorage.setItem('site_lang', val);
+      renderProductDetails();
+    }
+
+    const savedDetailsLang = localStorage.getItem('site_lang') || 'tr';
+    document.getElementById('d-lang-select').value = savedDetailsLang;
+    renderProductDetails();
+  </script>
+</body>
+</html>

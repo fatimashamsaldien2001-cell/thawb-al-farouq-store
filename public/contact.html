@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ثوب الفاروق — تواصل معنا</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="navbar-container"></div>
+
+  <main class="container">
+    <h1 class="section-title">تواصل معنا — ثوب الفاروق</h1>
+
+    <div class="details-grid" style="margin-bottom: 24px;">
+      <div>
+        <h2 style="font-family: 'Aref Ruqaa', serif; color: var(--primary); margin-bottom: 12px;">
+          معلومات المعرض والفرع
+        </h2>
+        <p style="margin-bottom: 10px;">
+          <strong>العنوان:</strong> حمص — السوق المسقوف (سوق العبي) مقابل حلويات أبو اللبن.
+        </p>
+        <p style="margin-bottom: 10px;">
+          <strong>WhatsApp:</strong>
+          <a href="https://wa.me/963996875421" target="_blank" rel="noopener noreferrer" style="color: var(--accent); font-weight: 700;">
+            +963996875421
+          </a>
+        </p>
+        <p style="margin-bottom: 18px;">
+          <strong>Instagram:</strong>
+          <a href="https://instagram.com/toub_alfarouk" target="_blank" rel="noopener noreferrer" style="color: var(--accent); font-weight: 700;">
+            @toub_alfarouk
+          </a>
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="https://wa.me/963996875421" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+            مراسلة عبر واتساب
+          </a>
+          <a href="products.html" class="btn btn-outline btn-sm">
+            تصفح الأثواب والجلابيات
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h2 style="font-family: 'Aref Ruqaa', serif; color: var(--primary); margin-bottom: 12px;">
+          أرسل رسالة مباشرة
+        </h2>
+        <div id="contact-error" class="alert-error"></div>
+        <div id="contact-success" class="alert-success"></div>
+        <form id="contact-form">
+          <div class="form-group">
+            <label for="c_name">الاسم *</label>
+            <input type="text" id="c_name" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="c_phone">رقم الهاتف / واتساب *</label>
+            <input type="text" id="c_phone" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="c_message">الرسالة أو الاستفسار *</label>
+            <textarea id="c_message" class="form-control" rows="4" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">إرسال الرسالة</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-container"></div>
+
+  <script src="js/lang.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    if (typeof renderNavbar === 'function') renderNavbar('contact');
+    if (typeof renderFooter === 'function') renderFooter();
+
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('contact-error');
+      const okBox = document.getElementById('contact-success');
+      errBox.style.display = 'none';
+      okBox.style.display = 'none';
+
+      const payload = {
+        name: document.getElementById('c_name').value.trim(),
+        phone: document.getElementById('c_phone').value.trim(),
+        message: document.getElementById('c_message').value.trim()
+      };
+
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          document.getElementById('contact-form').reset();
+          okBox.textContent = 'تم استلام رسالتك بنجاح، سنتواصل معك قريباً.';
+          okBox.style.display = 'block';
+        } else {
+          const data = await res.json().catch(() => ({}));
+          errBox.textContent = data.error || 'تعذر إرسال الرسالة، يمكنك التواصل مباشرة عبر واتساب +963996875421.';
+          errBox.style.display = 'block';
+        }
+      } catch (err) {
+        document.getElementById('contact-form').reset();
+        okBox.textContent = 'تم تجهيز رسالتك، ويمكنك أيضاً تأكيدها مباشرة عبر واتساب على الرقم +963996875421.';
+        okBox.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

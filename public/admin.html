@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ثوب الفاروق — لوحة الإدارة</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="navbar-container"></div>
+
+  <main class="container">
+    <h1 class="section-title" id="adm-title">لوحة إدارة متجر ثوب الفاروق</h1>
+
+    <div id="admin-error" class="alert-error"></div>
+    <div id="admin-success" class="alert-success"></div>
+
+    <section class="form-panel">
+      <h2 class="section-title" style="font-size: 1.4rem;" id="adm-add-title">إضافة قطعة جديدة (ثوب / جلابية / فروة)</h2>
+      <form id="add-product-form">
+        <div class="form-group">
+          <label for="p_name" id="adm-lbl-name">اسم القطعة *</label>
+          <input type="text" id="p_name" class="form-control" placeholder="مثال: جلابية شتوية فاخرة - بني داكن" required />
+        </div>
+        <div class="form-group">
+          <label for="p_category" id="adm-lbl-cat">الفئة *</label>
+          <select id="p_category" class="form-control">
+            <option value="كلاسيكي" id="opt-classic">كلاسيكي</option>
+            <option value="مناسبات" id="opt-occasions">مناسبات</option>
+            <option value="صيفي" id="opt-summer">صيفي</option>
+            <option value="شتوي" id="opt-winter">شتوي</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="p_fabric" id="adm-lbl-fabric">نوع القماش *</label>
+          <input type="text" id="p_fabric" class="form-control" placeholder="مثال: صوف كشميري / قطن مصري" required />
+        </div>
+        <div class="form-group">
+          <label for="p_price" id="adm-lbl-price">السعر *</label>
+          <input type="number" id="p_price" class="form-control" min="1" required />
+        </div>
+        <div class="form-group">
+          <label for="p_sizes" id="adm-lbl-sizes">المقاسات المتوفرة (مفصولة بفاصلة) *</label>
+          <input type="text" id="p_sizes" class="form-control" value="S,M,L,XL,XXL" required />
+        </div>
+        <div class="form-group">
+          <label for="p_image" id="adm-lbl-image">مسار أو رابط الصورة</label>
+          <input type="text" id="p_image" class="form-control" placeholder="/images/product1.jpg" />
+        </div>
+        <div class="form-group">
+          <label for="p_desc" id="adm-lbl-desc">وصف القطعة</label>
+          <textarea id="p_desc" class="form-control" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" id="adm-btn-save">حفظ وإضافة القطعة</button>
+      </form>
+    </section>
+
+    <h2 class="section-title" style="font-size: 1.45rem; margin-top: 28px;" id="adm-products-title">القطع الحالية في المتجر</h2>
+    <div class="table-responsive" style="margin-bottom: 30px;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th id="th-p-name">الاسم</th>
+            <th id="th-p-cat">الفئة</th>
+            <th id="th-p-fabric">القماش</th>
+            <th id="th-p-price">السعر</th>
+            <th id="th-p-action">إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="admin-products-body"></tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title" style="font-size: 1.45rem;" id="adm-orders-title">الطلبات الواردة من الزبائن</h2>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th id="th-o-id">رقم الطلب</th>
+            <th id="th-o-name">اسم الزبون</th>
+            <th id="th-o-phone">الهاتف</th>
+            <th id="th-o-address">العنوان</th>
+            <th id="th-o-total">التفاصيل / المجموع</th>
+            <th id="th-o-status">الحالة</th>
+          </tr>
+        </thead>
+        <tbody id="admin-orders-body"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <div id="footer-container"></div>
+
+  <script src="js/lang.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    if (typeof renderNavbar === 'function') renderNavbar('admin');
+    if (typeof renderFooter === 'function') renderFooter();
+
+    let currentProductsData = [];
+    let currentOrdersData = [];
+
+    const adminDict = {
+      ar: {
+        title: 'لوحة إدارة متجر ثوب الفاروق',
+        addTitle: 'إضافة قطعة جديدة (ثوب / جلابية / فروة)',
+        lblName: 'اسم القطعة *',
+        phName: 'مثال: جلابية شتوية فاخرة - بني داكن',
+        lblCat: 'الفئة *',
+        classic: 'كلاسيكي',
+        occasions: 'مناسبات',
+        summer: 'صيفي',
+        winter: 'شتوي',
+        lblFabric: 'نوع القماش *',
+        phFabric: 'مثال: صوف كشميري / قطن مصري',
+        lblPrice: 'السعر *',
+        lblSizes: 'المقاسات المتوفرة (مفصولة بفاصلة) *',
+        lblImage: 'مسار أو رابط الصورة',
+        lblDesc: 'وصف القطعة',
+        btnSave: 'حفظ وإضافة القطعة',
+        productsTitle: 'القطع الحالية في المتجر',
+        thName: 'الاسم',
+        thCat: 'الفئة',
+        thFabric: 'القماش',
+        thPrice: 'السعر',
+        thAction: 'إجراء',
+        btnDelete: 'حذف',
+        currency: 'ل.س',
+        ordersTitle: 'الطلبات الواردة من الزبائن',
+        thOrderId: 'رقم الطلب',
+        thCustName: 'اسم الزبون',
+        thPhone: 'الهاتف',
+        thAddress: 'العنوان',
+        thTotal: 'التفاصيل / المجموع',
+        thStatus: 'الحالة',
+        statusNew: 'جديد'
+      },
+      tr: {
+        title: 'Toub Al-Farouq Mağaza Yönetim Paneli',
+        addTitle: 'Yeni Ürün Ekle (Thawb / Celabiye / Kürk)',
+        lblName: 'Ürün Adı *',
+        phName: 'Örn: Koyu Kahverengi Kışlık Celabiye',
+        lblCat: 'Kategori *',
+        classic: 'Klasik',
+        occasions: 'Özel Gün',
+        summer: 'Yazlık',
+        winter: 'Kışlık',
+        lblFabric: 'Kumaş Türü *',
+        phFabric: 'Örn: Kaşmir Yün / Mısır Pamuğu',
+        lblPrice: 'Fiyat *',
+        lblSizes: 'Mevcut Bedenler (Virgülle Ayrılmış) *',
+        lblImage: 'Görsel Yolu veya Bağlantısı',
+        lblDesc: 'Ürün Açıklaması',
+        btnSave: 'Kaydet ve Ürünü Ekle',
+        productsTitle: 'Mağazadaki Mevcut Ürünler',
+        thName: 'Ürün Adı',
+        thCat: 'Kategori',
+        thFabric: 'Kumaş',
+        thPrice: 'Fiyat',
+        thAction: 'İşlem',
+        btnDelete: 'Sil',
+        currency: 'SYP',
+        ordersTitle: 'Müşterilerden Gelen Siparişler',
+        thOrderId: 'Sipariş No',
+        thCustName: 'Müşteri Adı',
+        thPhone: 'Telefon',
+        thAddress: 'Adres',
+        thTotal: 'Detay / Toplam',
+        thStatus: 'Durum',
+        statusNew: 'Yeni'
+      },
+      en: {
+        title: 'Toub Al-Farouq Store Admin Panel',
+        addTitle: 'Add New Item (Thawb / Jalabiya / Fur Coat)',
+        lblName: 'Item Name *',
+        phName: 'Ex: Dark Brown Winter Jalabiya',
+        lblCat: 'Category *',
+        classic: 'Classic',
+        occasions: 'Occasions',
+        summer: 'Summer',
+        winter: 'Winter',
+        lblFabric: 'Fabric Type *',
+        phFabric: 'Ex: Cashmere Wool / Egyptian Cotton',
+        lblPrice: 'Price *',
+        lblSizes: 'Available Sizes (Comma Separated) *',
+        lblImage: 'Image Path or URL',
+        lblDesc: 'Item Description',
+        btnSave: 'Save & Add Item',
+        productsTitle: 'Current Store Items',
+        thName: 'Item Name',
+        thCat: 'Category',
+        thFabric: 'Fabric',
+        thPrice: 'Price',
+        thAction: 'Action',
+        btnDelete: 'Delete',
+        currency: 'SYP',
+        ordersTitle: 'Incoming Customer Orders',
+        thOrderId: 'Order ID',
+        thCustName: 'Customer Name',
+        thPhone: 'Phone',
+        thAddress: 'Address',
+        thTotal: 'Details / Total',
+        thStatus: 'Status',
+        statusNew: 'New'
+      }
+    };
+
+    function getD() {
+      const lang = typeof getCurrentLang === 'function' ? getCurrentLang() : (localStorage.getItem('site_lang') || 'ar');
+      return adminDict[lang] || adminDict.ar;
+    }
+
+    function applyAdminLabels() {
+      const d = getD();
+      document.getElementById('adm-title').textContent = d.title;
+      document.getElementById('adm-add-title').textContent = d.addTitle;
+      document.getElementById('adm-lbl-name').textContent = d.lblName;
+      document.getElementById('p_name').placeholder = d.phName;
+      document.getElementById('adm-lbl-cat').textContent = d.lblCat;
+      document.getElementById('opt-classic').textContent = d.classic;
+      document.getElementById('opt-occasions').textContent = d.occasions;
+      document.getElementById('opt-summer').textContent = d.summer;
+      document.getElementById('opt-winter').textContent = d.winter;
+      document.getElementById('adm-lbl-fabric').textContent = d.lblFabric;
+      document.getElementById('p_fabric').placeholder = d.phFabric;
+      document.getElementById('adm-lbl-price').textContent = d.lblPrice;
+      document.getElementById('adm-lbl-sizes').textContent = d.lblSizes;
+      document.getElementById('adm-lbl-image').textContent = d.lblImage;
+      document.getElementById('adm-lbl-desc').textContent = d.lblDesc;
+      document.getElementById('adm-btn-save').textContent = d.btnSave;
+      document.getElementById('adm-products-title').textContent = d.productsTitle;
+      document.getElementById('th-p-name').textContent = d.thName;
+      document.getElementById('th-p-cat').textContent = d.thCat;
+      document.getElementById('th-p-fabric').textContent = d.thFabric;
+      document.getElementById('th-p-price').textContent = d.thPrice;
+      document.getElementById('th-p-action').textContent = d.thAction;
+      document.getElementById('adm-orders-title').textContent = d.ordersTitle;
+      document.getElementById('th-o-id').textContent = d.thOrderId;
+      document.getElementById('th-o-name').textContent = d.thCustName;
+      document.getElementById('th-o-phone').textContent = d.thPhone;
+      document.getElementById('th-o-address').textContent = d.thAddress;
+      document.getElementById('th-o-total').textContent = d.thTotal;
+      document.getElementById('th-o-status').textContent = d.thStatus;
+
+      renderAdminProductsRows();
+      renderAdminOrdersRows();
+    }
+
+    function renderAdminProductsRows() {
+      const d = getD();
+      const tbody = document.getElementById('admin-products-body');
+      if (!currentProductsData.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">—</td></tr>';
+        return;
+      }
+      tbody.innerHTML = currentProductsData.map((p) => `
+        <tr>
+          <td>${p.id}</td>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.category}</td>
+          <td>${p.fabric}</td>
+          <td>${p.price} ${d.currency}</td>
+          <td>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">${d.btnDelete}</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAdminOrdersRows() {
+      const d = getD();
+      const tbody = document.getElementById('admin-orders-body');
+      if (!currentOrdersData.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">—</td></tr>';
+        return;
+      }
+      tbody.innerHTML = currentOrdersData.map((o) => `
+        <tr>
+          <td>#${o.id}</td>
+          <td><strong>${o.customer_name || ''}</strong></td>
+          <td>${o.phone || ''}</td>
+          <td>${o.address || ''}</td>
+          <td>${o.total_amount ? o.total_amount + ' ' + d.currency : (o.notes || '—')}</td>
+          <td><span class="card-badge">${d.statusNew}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function showAdminMsg(type, text) {
+      const err = document.getElementById('admin-error');
+      const ok = document.getElementById('admin-success');
+      err.style.display = 'none';
+      ok.style.display = 'none';
+      if (!text) return;
+      if (type === 'error') {
+        err.textContent = text;
+        err.style.display = 'block';
+      } else {
+        ok.textContent = text;
+        ok.style.display = 'block';
+      }
+    }
+
+    async function loadAdminProducts() {
+      try {
+        const res = await fetch('/api/products');
+        currentProductsData = await res.json();
+        renderAdminProductsRows();
+      } catch (e) {
+        currentProductsData = [];
+        renderAdminProductsRows();
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('OK?')) return;
+      try {
+        const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('Error');
+        loadAdminProducts();
+      } catch (err) {
+        showAdminMsg('error', err.message);
+      }
+    }
+
+    async function loadAdminOrders() {
+      try {
+        const res = await fetch('/api/orders');
+        if (!res.ok) throw new Error();
+        currentOrdersData = await res.json();
+        renderAdminOrdersRows();
+      } catch (e) {
+        currentOrdersData = [];
+        renderAdminOrdersRows();
+      }
+    }
+
+    document.getElementById('add-product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showAdminMsg('', '');
+
+      const payload = {
+        name: document.getElementById('p_name').value.trim(),
+        category: document.getElementById('p_category').value,
+        fabric: document.getElementById('p_fabric').value.trim(),
+        price: Number(document.getElementById('p_price').value),
+        sizes: document.getElementById('p_sizes').value.trim() || 'S,M,L,XL',
+        image_url: document.getElementById('p_image').value.trim() || '/images/hero.jpg',
+        description: document.getElementById('p_desc').value.trim()
+      };
+
+      try {
+        const res = await fetch('/api/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error');
+
+        document.getElementById('add-product-form').reset();
+        document.getElementById('p_sizes').value = 'S,M,L,XL,XXL';
+        showAdminMsg('success', 'OK');
+        loadAdminProducts();
+      } catch (err) {
+        showAdminMsg('error', err.message);
+      }
+    });
+
+    function onLanguageChange() {
+      applyAdminLabels();
+    }
+
+    applyAdminLabels();
+    loadAdminProducts();
+    loadAdminOrders();
+  </script>
+</body>
+</html>
