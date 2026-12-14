@@ -1,5 +1,4 @@
 const express = require('express');
-const sqlite3 = require('sqlite3').verbose();
 const bodyParser = require('body-parser');
 const path = require('path');
 const fs = require('fs');
@@ -7,168 +6,142 @@ const fs = require('fs');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// التأكد من وجود مجلد قاعدة البيانات
 const dbDir = path.join(__dirname, 'database');
 if (!fs.existsSync(dbDir)) {
   fs.mkdirSync(dbDir, { recursive: true });
 }
 
-const dbPath = path.join(dbDir, 'store.db');
-const db = new sqlite3.Database(dbPath, (err) => {
-  if (err) {
-    console.error('خطأ في الاتصال بقاعدة البيانات:', err.message);
-  } else {
-    console.log('تم الاتصال بقاعدة بيانات SQLite بنجاح.');
-  }
-});
+const storeFilePath = path.join(dbDir, 'store.json');
 
-// Middleware
+const initialProducts = [
+  {
+    id: 1,
+    name: 'جلابية ملكية قطن مصري - أبيض ناصع',
+    category: 'كلاسيكي',
+    fabric: 'قطن 100%',
+    sizes: 'S,M,L,XL,XXL',
+    price: 1200,
+    description: 'جلابية رجالية بقصة مريحة وقماش قطني بارد مناسب للاستخدام اليومي والمناسبات.',
+    image_url: '/images/product1.jpg',
+    stock: 15
+  },
+  {
+    id: 2,
+    name: 'جلابية تطريز خليجي فاخر - كحلي',
+    category: 'مناسبات',
+    fabric: 'كريب قطني',
+    sizes: 'M,L,XL,XXL',
+    price: 1650,
+    description: 'جلابية رجالية بتطريز أنيق على الصدر والأكمام مع أزرار مخفية.',
+    image_url: '/images/product2.jpg',
+    stock: 10
+  },
+  {
+    id: 3,
+    name: 'جلابية كتان صيفية خفيفة - بيج رملي',
+    category: 'صيفي',
+    fabric: 'كتان طبيعي',
+    sizes: 'S,M,L,XL',
+    price: 1350,
+    description: 'تصميم عملي وخفيف للطقس الدافئ مع جيوب جانبية مخفية.',
+    image_url: '/images/product3.jpg',
+    stock: 12
+  },
+  {
+    id: 4,
+    name: 'جلابية شتوية مخمل ناعم - رمادي فاحم',
+    category: 'شتوي',
+    fabric: 'مخمل قطني',
+    sizes: 'M,L,XL,XXL',
+    price: 1800,
+    description: 'جلابية دافئة بقماش ناعم وملمس فخم مناسبة لأيام الشتاء الباردة.',
+    image_url: '/images/product4.jpg',
+    stock: 8
+  }
+];
+
+function loadStore() {
+  if (!fs.existsSync(storeFilePath)) {
+    const initialData = {
+      products: initialProducts,
+      orders: [],
+      messages: [],
+      nextProductId: initialProducts.length + 1,
+      nextOrderId: 1,
+      nextMessageId: 1
+    };
+    fs.writeFileSync(storeFilePath, JSON.stringify(initialData, null, 2), 'utf8');
+    return initialData;
+  }
+
+  try {
+    const raw = fs.readFileSync(storeFilePath, 'utf8');
+    const parsed = JSON.parse(raw);
+    return {
+      products: Array.isArray(parsed.products) && parsed.products.length > 0 ? parsed.products : initialProducts,
+      orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+      messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+      nextProductId: Number.isInteger(parsed.nextProductId) ? parsed.nextProductId : initialProducts.length + 1,
+      nextOrderId: Number.isInteger(parsed.nextOrderId) ? parsed.nextOrderId : 1,
+      nextMessageId: Number.isInteger(parsed.nextMessageId) ? parsed.nextMessageId : 1
+    };
+  } catch (err) {
+    return {
+      products: initialProducts,
+      orders: [],
+      messages: [],
+      nextProductId: initialProducts.length + 1,
+      nextOrderId: 1,
+      nextMessageId: 1
+    };
+  }
+}
+
+function saveStore(data) {
+  fs.writeFileSync(storeFilePath, JSON.stringify(data, null, 2), 'utf8');
+}
+
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// إنشاء الجداول وإضافة بيانات أولية للجلابيات الرجالية
-db.serialize(() => {
-  db.run(`
-    CREATE TABLE IF NOT EXISTS products (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      category TEXT NOT NULL,
-      fabric TEXT NOT NULL,
-      sizes TEXT NOT NULL,
-      price REAL NOT NULL,
-      description TEXT NOT NULL,
-      image_url TEXT NOT NULL,
-      stock INTEGER NOT NULL DEFAULT 10
-    )
-  `);
-
-  db.run(`
-    CREATE TABLE IF NOT EXISTS orders (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      customer_name TEXT NOT NULL,
-      phone TEXT NOT NULL,
-      address TEXT NOT NULL,
-      items_json TEXT NOT NULL,
-      total_amount REAL NOT NULL,
-      payment_method TEXT NOT NULL,
-      payment_status TEXT NOT NULL,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
-
-  db.run(`
-    CREATE TABLE IF NOT EXISTS messages (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      email TEXT NOT NULL,
-      subject TEXT NOT NULL,
-      message TEXT NOT NULL,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
-
-  db.get('SELECT COUNT(*) AS count FROM products', (err, row) => {
-    if (!err && row && row.count === 0) {
-      const insertStmt = db.prepare(`
-        INSERT INTO products (name, category, fabric, sizes, price, description, image_url, stock)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `);
-
-      const initialProducts = [
-        [
-          'جلابية ملكية قطن مصري - أبيض ناصع',
-          'كلاسيكي',
-          'قطن 100%',
-          'S,M,L,XL,XXL',
-          1200,
-          'جلابية رجالية بقصة مريحة وقماش قطني بارد مناسب للاستخدام اليومي والمناسبات.',
-          '/images/jalabiya-white.jpg',
-          15
-        ],
-        [
-          'جلابية تطريز خليجي فاخر - كحلي',
-          'مناسبات',
-          'كريب قطني',
-          'M,L,XL,XXL',
-          1650,
-          'جلابية رجالية بتطريز أنيق على الصدر والأكمام مع أزرار مخفية.',
-          '/images/jalabiya-navy.jpg',
-          10
-        ],
-        [
-          'جلابية كتان صيفية خفيفة - بيج رملي',
-          'صيفي',
-          'كتان طبيعي',
-          'S,M,L,XL',
-          1350,
-          'تصميم عملي وخفيف للطقس الدافئ مع جيوب جانبية مخفية.',
-          '/images/jalabiya-beige.jpg',
-          12
-        ],
-        [
-          'جلابية شتوية مخمل ناعم - رمادي فاحم',
-          'شتوي',
-          'مخمل قطني',
-          'M,L,XL,XXL',
-          1800,
-          'جلابية دافئة بقماش ناعم وملمس فخم مناسبة لأيام الشتاء الباردة.',
-          '/images/jalabiya-charcoal.jpg',
-          8
-        ]
-      ];
-
-      initialProducts.forEach((item) => insertStmt.run(item));
-      insertStmt.finalize();
-      console.log('تمت إضافة منتجات الجلابيات الرجالية الأولية.');
-    }
-  });
-});
-
-// API: جلب جميع المنتجات أو تصفيتها حسب الفئة أو البحث
 app.get('/api/products', (req, res) => {
   const { category, search } = req.query;
-  let sql = 'SELECT * FROM products WHERE 1=1';
-  const params = [];
+  const store = loadStore();
+  let list = [...store.products];
 
-  if (category && category !== 'الكل') {
-    sql += ' AND category = ?';
-    params.push(category);
+  if (category && category !== 'الكل' && category !== 'all') {
+    list = list.filter((item) => item.category === category);
   }
 
   if (search && search.trim() !== '') {
-    sql += ' AND (name LIKE ? OR fabric LIKE ? OR description LIKE ?)';
-    const term = `%${search.trim()}%`;
-    params.push(term, term, term);
+    const term = search.trim().toLowerCase();
+    list = list.filter(
+      (item) =>
+        String(item.name || '').toLowerCase().includes(term) ||
+        String(item.fabric || '').toLowerCase().includes(term) ||
+        String(item.description || '').toLowerCase().includes(term)
+    );
   }
 
-  db.all(sql, params, (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: 'تعذر جلب المنتجات من قاعدة البيانات.' });
-    }
-    res.json(rows);
-  });
+  res.json(list);
 });
 
-// API: جلب تفاصيل منتج واحد حسب ID
 app.get('/api/products/:id', (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
     return res.status(400).json({ error: 'رقم المنتج غير صالح.' });
   }
 
-  db.get('SELECT * FROM products WHERE id = ?', [id], (err, row) => {
-    if (err) {
-      return res.status(500).json({ error: 'خطأ في قاعدة البيانات.' });
-    }
-    if (!row) {
-      return res.status(404).json({ error: 'المنتج غير موجود.' });
-    }
-    res.json(row);
-  });
+  const store = loadStore();
+  const product = store.products.find((item) => Number(item.id) === id);
+  if (!product) {
+    return res.status(404).json({ error: 'المنتج غير موجود.' });
+  }
+
+  res.json(product);
 });
 
-// API: إضافة منتج جديد
 app.post('/api/products', (req, res) => {
   const { name, category, fabric, sizes, price, description, image_url, stock } = req.body;
 
@@ -183,33 +156,26 @@ app.post('/api/products', (req, res) => {
     return res.status(400).json({ error: 'السعر يجب أن يكون رقماً أكبر من صفر.' });
   }
 
-  const sql = `
-    INSERT INTO products (name, category, fabric, sizes, price, description, image_url, stock)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `;
+  const store = loadStore();
+  const newId = store.nextProductId++;
+  const newProduct = {
+    id: newId,
+    name: name.trim(),
+    category: category.trim(),
+    fabric: fabric.trim(),
+    sizes: sizes.trim(),
+    price: numericPrice,
+    description: description.trim(),
+    image_url: (image_url && image_url.trim()) || '/images/product1.jpg',
+    stock: Number.isInteger(numericStock) && numericStock >= 0 ? numericStock : 10
+  };
 
-  db.run(
-    sql,
-    [
-      name.trim(),
-      category.trim(),
-      fabric.trim(),
-      sizes.trim(),
-      numericPrice,
-      description.trim(),
-      (image_url && image_url.trim()) || '/images/jalabiya-white.jpg',
-      Number.isInteger(numericStock) && numericStock >= 0 ? numericStock : 10
-    ],
-    function (err) {
-      if (err) {
-        return res.status(500).json({ error: 'فشل حفظ المنتج الجديد.' });
-      }
-      res.status(201).json({ id: this.lastID, message: 'تمت إضافة الجلابية بنجاح.' });
-    }
-  );
+  store.products.push(newProduct);
+  saveStore(store);
+
+  res.status(201).json({ id: newId, message: 'تمت إضافة الجلابية بنجاح.' });
 });
 
-// API: إنشاء طلب مع محاكاة بوابة دفع (Test / Sandbox Mode)
 app.post('/api/orders', (req, res) => {
   const { customer_name, phone, address, items, payment_method, card_last4 } = req.body;
 
@@ -230,47 +196,36 @@ app.post('/api/orders', (req, res) => {
   const method = payment_method || 'Test Card Gateway';
   const simulatedStatus = card_last4 === '0000' ? 'فشل الدفع (تجريبي)' : 'مدفوع بنجاح (وضع تجريبي Test Mode)';
 
-  const sql = `
-    INSERT INTO orders (customer_name, phone, address, items_json, total_amount, payment_method, payment_status)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `;
+  const store = loadStore();
+  const orderId = store.nextOrderId++;
+  const newOrder = {
+    id: orderId,
+    customer_name: customer_name.trim(),
+    phone: phone.trim(),
+    address: address.trim(),
+    items_json: JSON.stringify(items),
+    total_amount: totalAmount,
+    payment_method: method,
+    payment_status: simulatedStatus,
+    created_at: new Date().toISOString()
+  };
 
-  db.run(
-    sql,
-    [
-      customer_name.trim(),
-      phone.trim(),
-      address.trim(),
-      JSON.stringify(items),
-      totalAmount,
-      method,
-      simulatedStatus
-    ],
-    function (err) {
-      if (err) {
-        return res.status(500).json({ error: 'حدث خطأ أثناء حفظ الطلب.' });
-      }
-      res.status(201).json({
-        order_id: this.lastID,
-        total_amount: totalAmount,
-        payment_status: simulatedStatus,
-        message: 'تم تسجيل الطلب في قاعدة البيانات.'
-      });
-    }
-  );
-});
+  store.orders.unshift(newOrder);
+  saveStore(store);
 
-// API: عرض الطلبات المسجلة
-app.get('/api/orders', (req, res) => {
-  db.all('SELECT * FROM orders ORDER BY created_at DESC', [], (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: 'تعذر جلب الطلبات.' });
-    }
-    res.json(rows);
+  res.status(201).json({
+    order_id: orderId,
+    total_amount: totalAmount,
+    payment_status: simulatedStatus,
+    message: 'تم تسجيل الطلب بنجاح.'
   });
 });
 
-// API: حفظ رسائل التواصل
+app.get('/api/orders', (req, res) => {
+  const store = loadStore();
+  res.json(store.orders);
+});
+
 app.post('/api/messages', (req, res) => {
   const { name, email, subject, message } = req.body;
 
@@ -278,20 +233,21 @@ app.post('/api/messages', (req, res) => {
     return res.status(400).json({ error: 'يرجى تعبئة جميع حقول التواصل.' });
   }
 
-  const sql = `
-    INSERT INTO messages (name, email, subject, message)
-    VALUES (?, ?, ?, ?)
-  `;
-
-  db.run(sql, [name.trim(), email.trim(), subject.trim(), message.trim()], function (err) {
-    if (err) {
-      return res.status(500).json({ error: 'تعذر إرسال الرسالة.' });
-    }
-    res.status(201).json({ id: this.lastID, message: 'تم استلام رسالتك وحفظها بنجاح.' });
+  const store = loadStore();
+  const msgId = store.nextMessageId++;
+  store.messages.unshift({
+    id: msgId,
+    name: name.trim(),
+    email: email.trim(),
+    subject: subject.trim(),
+    message: message.trim(),
+    created_at: new Date().toISOString()
   });
+  saveStore(store);
+
+  res.status(201).json({ id: msgId, message: 'تم استلام رسالتك وحفظها بنجاح.' });
 });
 
-// معالجة الأخطاء العامة للسيرفر
 app.use((err, req, res, next) => {
   console.error('خطأ غير متوقع في السيرفر:', err.stack);
   res.status(500).json({ error: 'حدث خطأ داخلي في الخادم.' });
