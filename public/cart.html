@@ -36,6 +36,26 @@
       font-weight: 800;
       color: #23180d;
     }
+    .card-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .payment-divider {
+      margin: 18px 0 12px;
+      padding-top: 14px;
+      border-top: 1px solid #e5dccb;
+      font-weight: 700;
+      color: #23180d;
+      font-size: 1rem;
+    }
+    .alert-error {
+      background: #fdecec;
+      color: #9b1c1c;
+      border: 1px solid #f5c2c2;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
   </style>
 </head>
 <body>
@@ -81,7 +101,7 @@
         <p id="cart-empty-text" style="display:none; margin-top:14px; color:#6c6258;"></p>
         <div class="cart-total-row">
           <span id="cart-total-label">Genel Toplam:</span>
-          <span id="cart-total-value">0 SYP</span>
+          <span id="cart-total-value">0 ₺</span>
         </div>
       </section>
 
@@ -100,6 +120,55 @@
             <label for="cust_addr" id="lbl-cust-addr">Açık Adres *</label>
             <input type="text" id="cust_addr" class="form-control" required />
           </div>
+
+          <div class="payment-divider" id="payment-heading">Banka Kartı Bilgileri (Test)</div>
+
+          <div class="form-group">
+            <label for="card_holder" id="lbl-card-holder">Kart Üzerindeki İsim *</label>
+            <input type="text" id="card_holder" class="form-control" required autocomplete="cc-name" />
+          </div>
+          <div class="form-group">
+            <label for="card_number" id="lbl-card-number">Kart Numarası *</label>
+            <input
+              type="text"
+              id="card_number"
+              class="form-control"
+              inputmode="numeric"
+              maxlength="19"
+              placeholder="1234 5678 9012 3456"
+              required
+              autocomplete="cc-number"
+            />
+          </div>
+          <div class="card-row-2">
+            <div class="form-group">
+              <label for="card_expiry" id="lbl-card-expiry">Son Kullanma (AA/YY) *</label>
+              <input
+                type="text"
+                id="card_expiry"
+                class="form-control"
+                inputmode="numeric"
+                maxlength="5"
+                placeholder="08/29"
+                required
+                autocomplete="cc-exp"
+              />
+            </div>
+            <div class="form-group">
+              <label for="card_cvv" id="lbl-card-cvv">CVV *</label>
+              <input
+                type="password"
+                id="card_cvv"
+                class="form-control"
+                inputmode="numeric"
+                maxlength="4"
+                placeholder="123"
+                required
+                autocomplete="cc-csc"
+              />
+            </div>
+          </div>
+
           <div class="form-group">
             <label for="cust_notes" id="lbl-cust-notes">Ek Notlar (İsteğe Bağlı)</label>
             <textarea id="cust_notes" class="form-control" rows="2"></textarea>
@@ -134,6 +203,111 @@
       'جلابية شتوية مخمل ناعم - رمادي فاحم': 'Yumuşak Kadife Kışlık Celabiye - Kömür Grisi'
     };
 
+    const cartCopy = {
+      tr: {
+        brand: 'Toub Al-Farouq',
+        home: 'Ana Sayfa',
+        products: 'Celabiyeler',
+        cart: 'Sepet ve Sipariş',
+        contact: 'İletişim',
+        admin: 'Yönetim',
+        title: 'Alışveriş Sepeti ve Sipariş',
+        thItem: 'Ürün',
+        thSize: 'Beden',
+        thPrice: 'Fiyat',
+        thQty: 'Adet',
+        thSub: 'Ara Toplam',
+        thAct: 'İşlem',
+        total: 'Genel Toplam:',
+        checkout: 'Teslimat Bilgileri ve Sipariş Onayı',
+        name: 'Ad Soyad *',
+        phone: 'Telefon / WhatsApp *',
+        addr: 'Açık Adres *',
+        payment: 'Banka Kartı Bilgileri (Test)',
+        cardHolder: 'Kart Üzerindeki İsim *',
+        cardNumber: 'Kart Numarası *',
+        cardExpiry: 'Son Kullanma (AA/YY) *',
+        cardCvv: 'CVV *',
+        notes: 'Ek Notlar (İsteğe Bağlı)',
+        submit: 'Siparişi Onayla ve Gönder',
+        footerAddr: 'Humus — Kapalı Çarşı (Suk el-Abi), Ebu Leban Tatlıcısı karşısı',
+        footerCopy: '© 2026 Toub Al-Farouq — Tüm hakları saklıdır.',
+        empty: 'Sepetiniz şu anda boş. Ürün eklemek için koleksiyona göz atın.',
+        del: 'Sil',
+        emptyErr: 'Sepetiniz boş, önce ürün ekleyin.',
+        cardErr: 'Lütfen geçerli bir kart numarası (en az 12 hane) girin.',
+        serverErr: 'Sipariş kaydedilemedi, lütfen tekrar deneyin.'
+      },
+      ar: {
+        brand: 'ثوب الفاروق',
+        home: 'الرئيسية',
+        products: 'الأثواب والجلابيات',
+        cart: 'السلة والطلب',
+        contact: 'تواصل معنا',
+        admin: 'الإدارة',
+        title: 'سلة المشتريات وإتمام الطلب',
+        thItem: 'القطعة',
+        thSize: 'المقاس',
+        thPrice: 'السعر',
+        thQty: 'الكمية',
+        thSub: 'المجموع',
+        thAct: 'إجراء',
+        total: 'الإجمالي الكلي:',
+        checkout: 'بيانات التوصيل والدفع',
+        name: 'الاسم الكامل *',
+        phone: 'رقم الهاتف / واتساب *',
+        addr: 'العنوان التفصيلي *',
+        payment: 'بيانات البطاقة البنكية (تجريبي)',
+        cardHolder: 'الاسم على البطاقة *',
+        cardNumber: 'رقم البطاقة *',
+        cardExpiry: 'تاريخ الانتهاء (MM/YY) *',
+        cardCvv: 'CVV *',
+        notes: 'ملاحظات إضافية (اختياري)',
+        submit: 'تأكيد وإرسال الطلب',
+        footerAddr: 'حمص — السوق المسقوف (سوق العبي) مقابل حلويات أبو اللبن',
+        footerCopy: '© 2026 ثوب الفاروق — جميع الحقوق محفوظة.',
+        empty: 'السلة فارغة حالياً. تصفّح الأثواب والجلابيات لإضافة قطع.',
+        del: 'حذف',
+        emptyErr: 'السلة فارغة، أضف منتجاً أولاً.',
+        cardErr: 'يرجى إدخال رقم بطاقة صحيح (12 رقماً على الأقل).',
+        serverErr: 'تعذر حفظ الطلب، حاول مرة أخرى.'
+      },
+      en: {
+        brand: 'Toub Al-Farouq',
+        home: 'Home',
+        products: 'Thawbs',
+        cart: 'Cart & Checkout',
+        contact: 'Contact',
+        admin: 'Admin',
+        title: 'Shopping Cart & Checkout',
+        thItem: 'Item',
+        thSize: 'Size',
+        thPrice: 'Price',
+        thQty: 'Qty',
+        thSub: 'Subtotal',
+        thAct: 'Action',
+        total: 'Grand Total:',
+        checkout: 'Delivery & Payment Details',
+        name: 'Full Name *',
+        phone: 'Phone / WhatsApp *',
+        addr: 'Full Address *',
+        payment: 'Card Details (Test)',
+        cardHolder: 'Name on Card *',
+        cardNumber: 'Card Number *',
+        cardExpiry: 'Expiry (MM/YY) *',
+        cardCvv: 'CVV *',
+        notes: 'Extra Notes (Optional)',
+        submit: 'Confirm & Place Order',
+        footerAddr: 'Homs — Covered Souq (Suk el-Abi), opposite Abu Laban Sweets',
+        footerCopy: '© 2026 Toub Al-Farouq — All rights reserved.',
+        empty: 'Your cart is currently empty. Browse the collection to add items.',
+        del: 'Remove',
+        emptyErr: 'Your cart is empty.',
+        cardErr: 'Please enter a valid card number (at least 12 digits).',
+        serverErr: 'Could not save order, please try again.'
+      }
+    };
+
     function readCart() {
       try {
         const raw = JSON.parse(localStorage.getItem('cart') || '[]');
@@ -164,45 +338,53 @@
       }
     }
 
+    function showCartMessage(text, isError = false) {
+      const box = document.getElementById('cart-msg-box');
+      box.className = isError ? 'alert-error' : 'alert-success';
+      box.style.display = 'block';
+      box.textContent = text;
+    }
+
     function renderCartPage() {
-      const lang = localStorage.getItem('site_lang') || 'tr';
+      const lang = cartCopy[localStorage.getItem('site_lang')] ? localStorage.getItem('site_lang') : 'tr';
       const isAr = lang === 'ar';
+      const t = cartCopy[lang];
       document.documentElement.lang = lang;
       document.documentElement.dir = isAr ? 'rtl' : 'ltr';
 
-      document.getElementById('c-brand').textContent = isAr ? 'ثوب الفاروق' : 'Toub Al-Farouq';
-      document.getElementById('c-nav-home').textContent = isAr ? 'الرئيسية' : 'Ana Sayfa';
-      document.getElementById('c-nav-products').textContent = isAr ? 'الأثواب والجلابيات' : 'Celabiyeler';
-      document.getElementById('c-nav-cart').textContent = isAr ? 'السلة والطلب' : 'Sepet ve Sipariş';
-      document.getElementById('c-nav-contact').textContent = isAr ? 'تواصل معنا' : 'İletişim';
-      document.getElementById('c-nav-admin').textContent = isAr ? 'الإدارة' : 'Yönetim';
+      document.getElementById('c-brand').textContent = t.brand;
+      document.getElementById('c-nav-home').textContent = t.home;
+      document.getElementById('c-nav-products').textContent = t.products;
+      document.getElementById('c-nav-cart').textContent = t.cart;
+      document.getElementById('c-nav-contact').textContent = t.contact;
+      document.getElementById('c-nav-admin').textContent = t.admin;
 
-      document.getElementById('cart-main-title').textContent = isAr ? 'سلة المشتريات وإتمام الطلب' : 'Alışveriş Sepeti ve Sipariş';
-      document.getElementById('th-item').textContent = isAr ? 'القطعة' : 'Ürün';
-      document.getElementById('th-size').textContent = isAr ? 'المقاس' : 'Beden';
-      document.getElementById('th-price').textContent = isAr ? 'السعر' : 'Fiyat';
-      document.getElementById('th-qty').textContent = isAr ? 'الكمية' : 'Adet';
-      document.getElementById('th-sub').textContent = isAr ? 'المجموع' : 'Ara Toplam';
-      document.getElementById('th-act').textContent = isAr ? 'إجراء' : 'İşlem';
+      document.getElementById('cart-main-title').textContent = t.title;
+      document.getElementById('th-item').textContent = t.thItem;
+      document.getElementById('th-size').textContent = t.thSize;
+      document.getElementById('th-price').textContent = t.thPrice;
+      document.getElementById('th-qty').textContent = t.thQty;
+      document.getElementById('th-sub').textContent = t.thSub;
+      document.getElementById('th-act').textContent = t.thAct;
 
-      document.getElementById('cart-total-label').textContent = isAr ? 'الإجمالي الكلي:' : 'Genel Toplam:';
-      document.getElementById('checkout-heading').textContent = isAr ? 'بيانات التوصيل وتأكيد الطلب' : 'Teslimat Bilgileri ve Sipariş Onayı';
-      document.getElementById('lbl-cust-name').textContent = isAr ? 'الاسم الكامل *' : 'Ad Soyad *';
-      document.getElementById('lbl-cust-phone').textContent = isAr ? 'رقم الهاتف / واتساب *' : 'Telefon / WhatsApp *';
-      document.getElementById('lbl-cust-addr').textContent = isAr ? 'العنوان التفصيلي *' : 'Açık Adres *';
-      document.getElementById('lbl-cust-notes').textContent = isAr ? 'ملاحظات إضافية (اختياري)' : 'Ek Notlar (İsteğe Bağlı)';
-      document.getElementById('btn-confirm-order').textContent = isAr ? 'تأكيد وإرسال الطلب' : 'Siparişi Onayla ve Gönder';
+      document.getElementById('cart-total-label').textContent = t.total;
+      document.getElementById('checkout-heading').textContent = t.checkout;
+      document.getElementById('lbl-cust-name').textContent = t.name;
+      document.getElementById('lbl-cust-phone').textContent = t.phone;
+      document.getElementById('lbl-cust-addr').textContent = t.addr;
+      document.getElementById('payment-heading').textContent = t.payment;
+      document.getElementById('lbl-card-holder').textContent = t.cardHolder;
+      document.getElementById('lbl-card-number').textContent = t.cardNumber;
+      document.getElementById('lbl-card-expiry').textContent = t.cardExpiry;
+      document.getElementById('lbl-card-cvv').textContent = t.cardCvv;
+      document.getElementById('lbl-cust-notes').textContent = t.notes;
+      document.getElementById('btn-confirm-order').textContent = t.submit;
 
-      document.getElementById('c-footer-brand').textContent = isAr ? 'ثوب الفاروق' : 'Toub Al-Farouq';
-      document.getElementById('c-footer-addr').textContent = isAr
-        ? 'حمص — السوق المسقوف (سوق العبي) مقابل حلويات أبو اللبن'
-        : 'Humus — Kapalı Çarşı (Suk el-Abi), Ebu Leban Tatlıcısı karşısı';
-      document.getElementById('c-footer-copy').textContent = isAr
-        ? '© 2026 ثوب الفاروق — جميع الحقوق محفوظة.'
-        : '© 2026 Toub Al-Farouq — Tüm hakları saklıdır.';
+      document.getElementById('c-footer-brand').textContent = t.brand;
+      document.getElementById('c-footer-addr').textContent = t.footerAddr;
+      document.getElementById('c-footer-copy').textContent = t.footerCopy;
 
-      const cur = isAr ? 'ل.س' : 'SYP';
-      const delText = isAr ? 'حذف' : 'Sil';
+      const cur = '₺';
       const items = readCart();
       const tbody = document.getElementById('cart-items-body');
       const emptyEl = document.getElementById('cart-empty-text');
@@ -210,9 +392,7 @@
       if (!items.length) {
         tbody.innerHTML = '';
         emptyEl.style.display = 'block';
-        emptyEl.textContent = isAr
-          ? 'السلة فارغة حالياً. تصفّح الأثواب والجلابيات لإضافة قطع.'
-          : 'Sepetiniz şu anda boş. Ürün eklemek için koleksiyona göz atın.';
+        emptyEl.textContent = t.empty;
         document.getElementById('cart-total-value').textContent = `0 ${cur}`;
         return;
       }
@@ -226,7 +406,7 @@
         const sub = price * qty;
         total += sub;
         const rawName = item.name || '';
-        const shownName = isAr ? rawName : (trCartNames[rawName] || rawName);
+        const shownName = lang === 'tr' ? (trCartNames[rawName] || rawName) : rawName;
 
         return `
           <tr>
@@ -238,7 +418,7 @@
             </td>
             <td>${sub} ${cur}</td>
             <td>
-              <button type="button" class="btn btn-danger btn-sm" onclick="removeCartRow(${i})">${delText}</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="removeCartRow(${i})">${t.del}</button>
             </td>
           </tr>
         `;
@@ -252,40 +432,74 @@
       renderCartPage();
     }
 
+    document.getElementById('card_number').addEventListener('input', (e) => {
+      const digits = e.target.value.replace(/\D/g, '').slice(0, 16);
+      e.target.value = digits.replace(/(.{4})/g, '$1 ').trim();
+    });
+
+    document.getElementById('card_expiry').addEventListener('input', (e) => {
+      const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
+      e.target.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+    });
+
     document.getElementById('order-submit-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const lang = localStorage.getItem('site_lang') || 'tr';
-      const isAr = lang === 'ar';
+      const lang = cartCopy[localStorage.getItem('site_lang')] ? localStorage.getItem('site_lang') : 'tr';
+      const t = cartCopy[lang];
       const items = readCart();
-      if (!items.length) return;
 
-      const totalAmount = items.reduce((sum, x) => sum + ((Number(x.price) || 0) * (Number(x.quantity) || 1)), 0);
+      if (!items.length) {
+        showCartMessage(t.emptyErr, true);
+        return;
+      }
+
+      const cardDigits = document.getElementById('card_number').value.replace(/\D/g, '');
+      if (cardDigits.length < 12) {
+        showCartMessage(t.cardErr, true);
+        return;
+      }
+
+      const baseAddress = document.getElementById('cust_addr').value.trim();
+      const notes = document.getElementById('cust_notes').value.trim();
+      const cardHolder = document.getElementById('card_holder').value.trim();
+      const fullAddress = notes ? `${baseAddress} | Notes: ${notes}` : baseAddress;
+
       const payload = {
         customer_name: document.getElementById('cust_name').value.trim(),
         phone: document.getElementById('cust_phone').value.trim(),
-        address: document.getElementById('cust_addr').value.trim(),
-        notes: document.getElementById('cust_notes').value.trim(),
-        total_amount: totalAmount,
+        address: fullAddress,
+        payment_method: `Bank Card (${cardHolder})`,
+        card_last4: cardDigits.slice(-4),
         items
       };
 
       try {
-        await fetch('/api/orders', {
+        const res = await fetch('/api/orders', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-      } catch (err) {}
+        const data = await res.json();
+        if (!res.ok) {
+          showCartMessage(data.error || t.serverErr, true);
+          return;
+        }
 
-      saveCart([]);
-      document.getElementById('order-submit-form').reset();
-      const box = document.getElementById('cart-msg-box');
-      box.style.display = 'block';
-      box.textContent = isAr ? 'تم إرسال طلبك بنجاح!' : 'Siparişiniz başarıyla gönderildi!';
-      renderCartPage();
+        saveCart([]);
+        document.getElementById('order-submit-form').reset();
+        const msg = lang === 'ar'
+          ? `تم تسجيل الطلب #${data.order_id} (${data.payment_status})`
+          : lang === 'en'
+            ? `Order #${data.order_id} placed (${data.payment_status})`
+            : `Sipariş #${data.order_id} kaydedildi (${data.payment_status})`;
+        showCartMessage(msg, false);
+        renderCartPage();
+      } catch (err) {
+        showCartMessage(t.serverErr, true);
+      }
     });
 
-    const savedCartLang = localStorage.getItem('site_lang') || 'tr';
+    const savedCartLang = cartCopy[localStorage.getItem('site_lang')] ? localStorage.getItem('site_lang') : 'tr';
     document.getElementById('c-lang-select').value = savedCartLang;
     renderCartPage();
   </script>
